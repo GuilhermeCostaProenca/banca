@@ -49,11 +49,18 @@ CONNECTORS = re.compile(
 
 def _extract_claims(cv_text: str) -> list[str]:
     """Pick concrete CV claims: bullet lines first (prefer those with numbers), else any line."""
-    lines = [re.sub(r"^[\-\*\u2022]\s*", "", ln.strip()) for ln in cv_text.splitlines()]
-    bullets = [ln for ln in lines if len(ln) > 25]
-    with_numbers = [ln for ln in bullets if re.search(r"\d", ln)]
-    rest = [ln for ln in bullets if ln not in with_numbers]
-    return (with_numbers + rest) or [cv_text.strip()[:200]]
+    bullets, others = [], []
+    for raw in cv_text.splitlines():
+        line = raw.strip()
+        is_bullet = bool(re.match(r"^[-•]\s+|^\*\s+", line))
+        line = re.sub(r"^[-*•]\s+", "", line).replace("**", "").strip()
+        if len(line) <= 25 or line.startswith("#"):
+            continue
+        (bullets if is_bullet else others).append(line)
+    ranked = [ln for ln in bullets if re.search(r"\d", ln)] + [
+        ln for ln in bullets if not re.search(r"\d", ln)
+    ]
+    return ranked or others or [cv_text.strip()[:200]]
 
 
 class FakeProvider:

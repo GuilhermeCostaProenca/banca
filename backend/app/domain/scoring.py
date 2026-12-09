@@ -78,13 +78,17 @@ def score_by_criterion(turns: list[Turn]) -> list[CriterionAverage]:
     return out
 
 
+WEAK_TOPIC_BELOW = 75.0
+
+
 def weakest_topics(turns: list[Turn], limit: int = 3) -> list[WeakTopic]:
-    """Lowest-scoring topics (ascending), with the points that were missing most often."""
+    """Up to `limit` lowest-scoring topics under 75%, with the points that were missing."""
     missing_by_topic: dict[Topic, list[str]] = defaultdict(list)
     for t in turns:
         if t.grade:
             missing_by_topic[t.topic].extend(t.grade.missing)
-    ranked = sorted(score_by_topic(turns), key=lambda s: (s.percent, s.topic.value))[:limit]
+    candidates = [s for s in score_by_topic(turns) if s.percent < WEAK_TOPIC_BELOW]
+    ranked = sorted(candidates, key=lambda s: (s.percent, s.topic.value))[:limit]
     result = []
     for s in ranked:
         seen: list[str] = []

@@ -145,3 +145,14 @@ def test_factory_selects_provider():
     assert build_provider(Settings(llm_provider="claude", anthropic_api_key="k")).name == "claude"
     with pytest.raises(LLMError):
         build_provider(Settings(llm_provider="gpt"))
+
+
+def test_fake_cv_claims_skip_headings_and_prefer_bullets():
+    from pathlib import Path
+
+    from app.llm.fake import _extract_claims
+
+    sample = (Path(__file__).parents[2] / "samples" / "cv-sample.md").read_text(encoding="utf-8")
+    claims = _extract_claims(sample)
+    assert claims[0].startswith("Reduzi a latência p95")
+    assert all(not c.startswith(("#", "*")) for c in claims)

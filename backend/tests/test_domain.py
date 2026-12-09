@@ -139,3 +139,8 @@ def test_verdict_bands():
     assert verdict_for(60) == Verdict.SOLID
     assert verdict_for(40) == Verdict.DEVELOPING
     assert verdict_for(10) == Verdict.NEEDS_WORK
+
+
+def test_topics_at_or_above_75_are_not_weak():
+    turns = [graded_turn(0, Topic.PYTHON, QuestionKind.OPENING, make_grade(4, 4, 3, 3))]
+    assert build_report(turns).weak_topics == []
