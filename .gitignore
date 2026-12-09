@@ -33,3 +33,8 @@ coverage/
 Thumbs.db
 .idea/
 .vscode/
+
+# tool-generated agent files
+frontend/AGENTS.md
+AGENTS.md
+CLAUDE.md
